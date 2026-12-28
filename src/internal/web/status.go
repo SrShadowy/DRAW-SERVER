@@ -49,6 +49,10 @@ type memoryStatus struct {
 
 // status mostra como o servidor está. É aberto a todos: traz só totais, sem ID, nome nem endereço.
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
+	if wantsHTML(r) {
+		serveHTML(w, statusPage, "no-store")
+		return
+	}
 	if !s.limits.listings.Allow(clientAddress(r, s.options.AddressHeader)) {
 		s.refused.Add(1)
 		refuseHTTP(w, limit.ErrTooMany)

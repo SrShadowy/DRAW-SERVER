@@ -48,7 +48,9 @@ A lista de salas fica em <http://localhost:10000/hostings>. Sem ninguém, ela é
 Como o servidor está fica em <http://localhost:10000/status>.
 
 A página inicial, que apresenta o serviço e ensina a rodar e hospedar, fica em
-<http://localhost:10000/>.
+<http://localhost:10000/>. No navegador, `/status` e `/hostings` mostram páginas com os dados ao
+vivo; para o JSON cru no terminal, use `curl http://localhost:10000/status` ou
+`curl http://localhost:10000/hostings` (ou `?format=json` para forçar no navegador).
 
 A porta abre só para o próprio PC. O contêiner usa os limites do Render grátis: 0,1 CPU e 512 MB.
 

@@ -59,6 +59,65 @@ func TestPageDoesNotSwallowUnknownPaths(t *testing.T) {
 	}
 }
 
+func TestStatusAndHostingsHavePagesForBrowsers(t *testing.T) {
+	server := startServer(t)
+	for _, page := range []struct {
+		path  string
+		title string
+	}{
+		{"/status", "Status ao vivo"},
+		{"/hostings", "Salas abertas"},
+	} {
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.url+page.path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Accept", "text/html,application/xhtml+xml")
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(response.Body)
+		response.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if response.StatusCode != http.StatusOK {
+			t.Fatalf("%s respondeu %d", page.path, response.StatusCode)
+		}
+		if got := response.Header.Get("Content-Type"); got != "text/html; charset=utf-8" {
+			t.Errorf("%s: Content-Type %q", page.path, got)
+		}
+		if csp := response.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "connect-src 'self'") {
+			t.Errorf("%s: Content-Security-Policy %q", page.path, csp)
+		}
+		for _, want := range []string{page.title, "data.js", page.path + "?format=json"} {
+			if !strings.Contains(string(body), want) {
+				t.Errorf("%s não contém %q", page.path, want)
+			}
+		}
+	}
+}
+
+func TestFormatJSONForcesRawAPI(t *testing.T) {
+	server := startServer(t)
+	for _, path := range []string{"/status", "/hostings"} {
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.url+path+"?format=json", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Accept", "text/html")
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		if got := response.Header.Get("Content-Type"); got != "application/json; charset=utf-8" {
+			t.Errorf("%s?format=json: Content-Type %q", path, got)
+		}
+	}
+}
+
 func TestSiteAssetsAreServed(t *testing.T) {
 	server := startServer(t)
 	for _, asset := range []struct {
@@ -67,6 +126,7 @@ func TestSiteAssetsAreServed(t *testing.T) {
 	}{
 		{"/style.css", "text/css; charset=utf-8"},
 		{"/theme.js", "text/javascript; charset=utf-8"},
+		{"/data.js", "text/javascript; charset=utf-8"},
 		{"/favicon.svg", "image/svg+xml"},
 		{"/papel-amassado.webp", "image/webp"},
 		{"/fonts/comic-neue-400.woff2", "font/woff2"},

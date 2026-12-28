@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Salas online abertas agora no DRAW.">
+  <meta name="theme-color" content="#17161a">
+  <title>Salas abertas — draw_server</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+  <script src="/data.js" defer></script>
+</head>
+<body data-view="hostings">
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/">draw_server</a>
+      <nav aria-label="Seções do site">
+        <ul class="tabs">
+          <li><a href="/">Início</a></li>
+          <li><a href="/hostings" aria-current="page">Salas abertas</a></li>
+          <li><a href="/status">Status</a></li>
+          <li><a href="/#apoiar">Apoiar</a></li>
+        </ul>
+      </nav>
+      <button id="theme" class="icon-btn theme" type="button" aria-label="Alternar entre tema escuro e claro">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></g>
+          <path class="moon" d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap data-page">
+    <section class="page-head">
+      <p class="tag">Salas online</p>
+      <h1>Salas abertas</h1>
+      <p class="lead">As salas visíveis agora, da mais antiga para a mais nova. Salas escondidas não aparecem na lista.</p>
+    </section>
+
+    <div class="toolbar">
+      <p id="updated" class="note" aria-live="polite">Carregando...</p>
+      <div class="toolbar-actions">
+        <button id="refresh" class="btn small" type="button">Atualizar</button>
+        <a class="btn small" href="/status">Ver status do servidor</a>
+      </div>
+    </div>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="rooms" class="room-list" aria-live="polite"></div>
+
+    <p id="empty" class="note-card empty" hidden>
+      Nenhuma sala aberta agora. Que tal criar uma no DRAW?
+    </p>
+
+    <div class="note-card raw-api">
+      <h3>API crua</h3>
+      <p>
+        O DRAW e o terminal recebem JSON nesta mesma rota; o navegador recebe esta página.
+        A resposta traz <code>version</code> e a lista <code>rooms</code>.
+      </p>
+      <div class="raw-links">
+        <code id="raw-url">/hostings</code>
+        <a href="/hostings?format=json">abrir JSON no navegador</a>
+      </div>
+      <pre><code id="curl-command">curl http://localhost:10000/hostings</code></pre>
+    </div>
+  </main>
+
+  <footer>
+    <p>Software livre sob a licença <a href="https://github.com/SrShadowy/DRAW-SERVER/blob/main/LICENSE">MIT</a>. Feito por <a href="https://github.com/SrShadowy">SrShadowy</a>.</p>
+    <nav class="footer-links" aria-label="Links do projeto">
+      <a href="/">Início</a>
+      <a href="/status">Status ao vivo</a>
+      <a href="https://github.com/SrShadowy/DRAW-SERVER" rel="noopener">GitHub</a>
+      <a href="https://github.com/SrShadowy/DRAW-SERVER/tree/main/docs" rel="noopener">Documentos</a>
+    </nav>
+  </footer>
+</body>
+</html>

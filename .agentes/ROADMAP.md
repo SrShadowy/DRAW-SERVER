@@ -15,8 +15,8 @@ o IP real: até lá, todos pareceriam a mesma pessoa e dividiriam os mesmos limi
 |---|---|
 | Subir o servidor | `docker compose up --build server` |
 | Ver a página inicial | `http://localhost:10000/` (apresenta o serviço e ensina a hospedar) |
-| Ver a lista de salas | `http://localhost:10000/hostings` |
-| Ver como o servidor está | `http://localhost:10000/status` |
+| Ver a lista de salas | `http://localhost:10000/hostings` no navegador, ou JSON cru no terminal |
+| Ver como o servidor está | `http://localhost:10000/status` no navegador, ou JSON cru no terminal |
 | Criar uma sala | pelo contrato, em `WS /host`; se o servidor reiniciar, ela volta com o mesmo ID |
 | Entrar por convite | pelo contrato, em `WS /join`; o anfitrião abre um `WS /channel` para cada um |
 | Tirar uma sala do ar | `POST /admin/remove`, com a chave do administrador |
