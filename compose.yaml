@@ -1,0 +1,39 @@
+# Só para uso local. Na hospedagem vai apenas a imagem do Dockerfile.
+name: draw_server
+
+services:
+  server:
+    build: ./src
+    image: draw_server
+    ports:
+      - "127.0.0.1:10000:10000"
+    environment:
+      DRAW_SERVER_SECRET: ${DRAW_SERVER_SECRET:-}
+      DRAW_SERVER_ADMIN_KEY: ${DRAW_SERVER_ADMIN_KEY:-}
+      DRAW_SERVER_IP_HEADER: ${DRAW_SERVER_IP_HEADER:-}
+    # Os limites do Render grátis.
+    cpus: 0.1
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 100
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  dev:
+    image: golang:1.27.5-trixie
+    profiles: [dev]
+    # O dono dos arquivos do projeto, para o contêiner não criar nada como root.
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+    working_dir: /src
+    environment:
+      HOME: /tmp
+      GOCACHE: /go/cache
+    volumes:
+      - ./src:/src
+      - go:/go
+    cpus: 2
+    mem_limit: 3g
+
+volumes:
+  go:

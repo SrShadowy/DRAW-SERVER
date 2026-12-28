@@ -1,0 +1,14 @@
+# Binários
+/src/draw_server
+/src/draw_server.exe
+*.test
+*.out
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Editores
+.idea/
+.vscode/
