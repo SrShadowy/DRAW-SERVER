@@ -47,6 +47,9 @@ A lista de salas fica em <http://localhost:10000/hostings>. Sem ninguém, ela é
 
 Como o servidor está fica em <http://localhost:10000/status>.
 
+A página inicial, que apresenta o serviço e ensina a rodar e hospedar, fica em
+<http://localhost:10000/>.
+
 A porta abre só para o próprio PC. O contêiner usa os limites do Render grátis: 0,1 CPU e 512 MB.
 
 ## No dia a dia

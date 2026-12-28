@@ -67,6 +67,14 @@ func NewServer(stopping context.Context, rooms *room.Registry, sampler *usage.Sa
 
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", page)
+	mux.Handle("GET /style.css", asset("text/css; charset=utf-8", styleSheet))
+	mux.Handle("GET /theme.js", asset("text/javascript; charset=utf-8", themeScript))
+	mux.Handle("GET /favicon.svg", asset("image/svg+xml", favicon))
+	mux.Handle("GET /papel-amassado.webp", asset("image/webp", paperTexture))
+	mux.Handle("GET /fonts/comic-neue-400.woff2", asset("font/woff2", comicNeueRegular))
+	mux.Handle("GET /fonts/comic-neue-700.woff2", asset("font/woff2", comicNeueBold))
+	mux.Handle("GET /fonts/OFL.txt", asset("text/plain; charset=utf-8", fontLicense))
 	mux.HandleFunc("GET /health", health)
 	mux.HandleFunc("GET /status", s.status)
 	mux.HandleFunc("GET /hostings", s.hostings)
