@@ -3,7 +3,9 @@ name: draw_server
 
 services:
   server:
-    build: ./src
+    build: 
+      context: .
+      dockerfile: Dockerfile
     image: draw_server
     ports:
       - "127.0.0.1:10000:10000"

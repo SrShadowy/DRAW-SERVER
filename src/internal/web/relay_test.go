@@ -19,6 +19,12 @@ const (
 
 	// Folga para os buffers de rede do sistema, que ficam cheios antes de o servidor parar de ler.
 	stalledAllowance = 32 << 20
+
+	// Todos cabem na sala ao mesmo tempo: o lugar de quem sai só é liberado um pouco depois.
+	passingGuests = 10
+
+	// Cabe a pilha de todas as goroutines de um teste.
+	stackDumpBytes = 1 << 20
 )
 
 func sendBytes(ctx context.Context, conn *websocket.Conn, data []byte) error {
@@ -154,11 +160,20 @@ func TestChannelSurvivesHostControlDrop(t *testing.T) {
 	}
 }
 
+// isRunning diz se alguma goroutine está dentro da função com esse nome.
+func isRunning(function string) bool {
+	stacks := make([]byte, stackDumpBytes)
+	return bytes.Contains(stacks[:runtime.Stack(stacks, true)], []byte(function))
+}
+
 func TestNothingIsLeftRunning(t *testing.T) {
 	server := startServer(t)
 	host, created := openRoom(t, server, createRoom)
+	// A sala é confirmada antes de o servidor começar os pings do anfitrião. Contar antes disso faria
+	// essa goroutine parecer sobra de um convidado.
+	eventually(t, "os pings do anfitrião começarem", func() bool { return isRunning("keepPinging") })
 	before := runtime.NumGoroutine()
-	for range 20 {
+	for range passingGuests {
 		guest, channel := pair(t, server, host, created.ID)
 		guest.CloseNow()
 		channel.CloseNow()

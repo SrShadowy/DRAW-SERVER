@@ -18,7 +18,7 @@ Em conflito: o contrato define *o quê*, a arquitetura define *como*, o roadmap 
 - **O que é**: lista de salas e repasse de bytes para o coop do DRAW.
 - **Stack**: Go, biblioteca padrão e uma dependência (`github.com/coder/websocket`), em Docker.
 - **Na máquina**: só o Docker. O Go vive no contêiner e não precisa ser instalado.
-- **Onde fica**: o código, em `src/`; documentos e `compose.yaml`, na raiz.
+- **Onde fica**: o código, em `src/`; documentos, `Dockerfile` e `compose.yaml`, na raiz.
 - **Rodar**: `docker compose up --build server` (em `http://localhost:10000`)
 - **Testar**: `docker compose run --rm dev go test -race ./...`
 - **Conferir**: `docker compose run --rm dev sh -c 'gofmt -l . && go vet ./...'` (sem saída)

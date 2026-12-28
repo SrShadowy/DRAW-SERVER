@@ -39,9 +39,10 @@ Se o anfitrião não abrir o canal no prazo, o convidado recebe um erro e o ingr
 
 ```text
 draw_server/
+  Dockerfile         compila num estágio e publica só o programa
+  .dockerignore      deixa entrar no build só o código de src/
   compose.yaml       server (o programa) e dev (ferramentas do Go), só para uso local
-  src/               tudo o que vira programa; é a pasta montada no contêiner
-    Dockerfile       compila num estágio e publica só o programa
+  src/               tudo o que vira programa; é a pasta montada no contêiner dev
     main.go          liga as peças e desliga com calma
     config.go        variáveis de ambiente
     internal/

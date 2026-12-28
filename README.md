@@ -109,7 +109,8 @@ Todos são desconectados, e o dono não consegue trazer aquela sala de volta. El
 
 ## Mexer no código
 
-O código fica em `src/`, a única pasta que o contêiner enxerga. Antes, leia o [`AGENTS.md`](AGENTS.md).
+O código fica em `src/`, a única pasta que o contêiner `dev` enxerga. O `Dockerfile` fica na raiz e só
+copia o que está em `src/`. Antes, leia o [`AGENTS.md`](AGENTS.md).
 
 Testes:
 
@@ -134,8 +135,9 @@ arquivos criados pelo contêiner continuarem seus.
 
 ## Publicar no Render
 
-**Ainda não foi testado**; é a etapa S7 do roadmap. A ideia é um Web Service com Docker, usando `src`
-como pasta raiz, na região Virgínia e com `/health` como verificação. Lá também vão as variáveis acima.
+**Ainda não foi testado**; é a etapa S7 do roadmap. A ideia é um Web Service com Docker, com a pasta
+raiz vazia e o `Dockerfile` da raiz do repositório, na região Virgínia e com `/health` como verificação.
+Lá também vão as variáveis acima.
 Antes, leia [`docs/HOSPEDAGEM.md`](docs/HOSPEDAGEM.md): com cartão cadastrado, passar do limite **gera
 cobrança**.
 
