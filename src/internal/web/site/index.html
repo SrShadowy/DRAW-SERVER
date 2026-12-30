@@ -137,7 +137,8 @@ cd DRAW-SERVER</code></pre>
           <li>
             <h3>Confira</h3>
             <pre><code>curl http://localhost:10000/health
-# ok</code></pre>
+  # SERVER: draw_server
+  # HEALTH: OK</code></pre>
             <p class="note">
               A porta abre só em <code>127.0.0.1</code>. A lista de salas fica em
               <a href="/hostings">/hostings</a> e o status ao vivo em <a href="/status">/status</a>.
@@ -166,7 +167,7 @@ cd DRAW-SERVER</code></pre>
               e health check em <code>/health</code>.
             </p>
             <ul>
-              <li>Nas variáveis, defina <code>DRAW_SERVER_SECRET</code> e, se quiser, <code>DRAW_SERVER_ADMIN_KEY</code>.</li>
+              <li>Nas variáveis, defina <code>DRAW_SERVER_SECRET</code> e, se quiser, <code>DRAW_SERVER_NAME</code> (o nome do servidor) e <code>DRAW_SERVER_ADMIN_KEY</code>.</li>
               <li>Descubra em que cabeçalho o Render manda o IP real e coloque o nome em <code>DRAW_SERVER_IP_HEADER</code>. Sem isso, todos parecem o mesmo IP.</li>
               <li>Grátis: 0,1 CPU, 512 MB e 100 GB de saída por mês. Dorme após 15 minutos sem tráfego e pode reiniciar a qualquer momento.</li>
             </ul>

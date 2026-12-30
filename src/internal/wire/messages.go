@@ -68,8 +68,8 @@ func DecodeCreate(data []byte) (Create, error) {
 		return Create{}, UnsupportedVersion
 	}
 
-	name, nameOK := cleanName(message.Name, maxRoomNameBytes)
-	host, hostOK := cleanName(message.Host, maxHostNameBytes)
+	name, nameOK := CleanName(message.Name, maxRoomNameBytes)
+	host, hostOK := CleanName(message.Host, maxHostNameBytes)
 	if !nameOK || !hostOK {
 		return Create{}, BadRequest
 	}

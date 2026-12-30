@@ -69,7 +69,7 @@ func TestCleanName(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			if got, ok := cleanName(c.in, maxRoomNameBytes); !ok || got != c.want {
+			if got, ok := CleanName(c.in, maxRoomNameBytes); !ok || got != c.want {
 				t.Errorf("virou %q (%v), esperava %q", got, ok, c.want)
 			}
 		})
@@ -77,7 +77,7 @@ func TestCleanName(t *testing.T) {
 }
 
 func TestInvisibleNameIsRejected(t *testing.T) {
-	if got, ok := cleanName("\u200B\u202E \n", maxRoomNameBytes); ok {
+	if got, ok := CleanName("\u200B\u202E \n", maxRoomNameBytes); ok {
 		t.Errorf("aceitou um nome que ninguém vê: %q", got)
 	}
 }

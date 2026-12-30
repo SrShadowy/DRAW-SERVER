@@ -25,7 +25,15 @@ listada não é segredo, porque vai em `/hostings`; quem protege a sala é a sen
 
 ## `GET /health`
 
-Responde `200` e `ok`. Serve para a hospedagem saber que está vivo.
+Responde `200` e um texto curto, com menos de 1 KiB:
+
+```
+SERVER: Clube de ilustração
+HEALTH: OK
+```
+
+Serve para a hospedagem e o DRAW saberem que está vivo. **Quem decide é o `200`**; o texto é para gente
+ler e pode mudar sem trocar a versão. O nome vem de `DRAW_SERVER_NAME`; sem ela, é `draw_server`.
 
 ## `GET /status`
 

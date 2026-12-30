@@ -57,3 +57,24 @@ func TestShortAdminKeyIsRejected(t *testing.T) {
 		t.Error("aceitou uma chave de administrador fácil de chutar")
 	}
 }
+
+func TestServerName(t *testing.T) {
+	for given, want := range map[string]string{
+		"":                       defaultName,
+		"  Clube de ilustração ": "Clube de ilustração",
+		"Clube\nHEALTH: FALHOU":  "Clube HEALTH: FALHOU", // não pode forjar outra linha da resposta
+	} {
+		cfg, err := loadConfig(env(map[string]string{"DRAW_SERVER_NAME": given}))
+		if err != nil || cfg.site.Name != want {
+			t.Errorf("DRAW_SERVER_NAME=%q virou %q (%v), esperava %q", given, cfg.site.Name, err, want)
+		}
+	}
+}
+
+func TestBadServerNameIsRejected(t *testing.T) {
+	for _, name := range []string{"   ", strings.Repeat("a", maxNameBytes+1)} {
+		if _, err := loadConfig(env(map[string]string{"DRAW_SERVER_NAME": name})); err == nil {
+			t.Errorf("aceitou DRAW_SERVER_NAME=%q", name)
+		}
+	}
+}

@@ -23,6 +23,8 @@ const (
 )
 
 type Options struct {
+	// Como o servidor se apresenta no /health. Vem limpo, numa linha só.
+	Name string
 	// Header em que o intermediário escreve o endereço de quem conecta. Vazio: conexão direta.
 	AddressHeader string
 	// Vazia desliga a rota do administrador.
@@ -76,10 +78,9 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("GET /fonts/comic-neue-400.woff2", asset("font/woff2", comicNeueRegular))
 	mux.Handle("GET /fonts/comic-neue-700.woff2", asset("font/woff2", comicNeueBold))
 	mux.Handle("GET /fonts/OFL.txt", asset("text/plain; charset=utf-8", fontLicense))
-	
-	
+
 	// rotas da API
-	mux.HandleFunc("GET /health", health)
+	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /status", s.status)
 	mux.HandleFunc("GET /hostings", s.hostings)
 	mux.HandleFunc("GET /host", s.host)
@@ -106,7 +107,8 @@ func (s *Server) Wait(ctx context.Context) error {
 	}
 }
 
-func health(w http.ResponseWriter, _ *http.Request) {
+// health diz quem é e que está vivo. O DRAW e a hospedagem só olham o 200; o texto é para gente.
+func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	io.WriteString(w, "ok\n") // se quem perguntou já foi embora, não há a quem avisar
+	io.WriteString(w, "SERVER: "+s.options.Name+"\nHEALTH: OK\n") // se quem perguntou já foi embora, não há a quem avisar
 }

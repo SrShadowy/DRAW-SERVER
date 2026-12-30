@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/SrShadowy/draw_server/internal/web"
 )
 
 func TestServesHealthAndStopsCleanly(t *testing.T) {
@@ -17,7 +19,8 @@ func TestServesHealthAndStopsCleanly(t *testing.T) {
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
 	done := make(chan error, 1)
-	go func() { done <- serve(ctx, listener, config{secret: make([]byte, minSecretBytes)}) }()
+	cfg := config{secret: make([]byte, minSecretBytes), site: web.Options{Name: "Clube de ilustração"}}
+	go func() { done <- serve(ctx, listener, cfg) }()
 
 	response, err := http.Get("http://" + listener.Addr().String() + "/health")
 	if err != nil {
@@ -28,7 +31,7 @@ func TestServesHealthAndStopsCleanly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if response.StatusCode != http.StatusOK || string(body) != "ok\n" {
+	if response.StatusCode != http.StatusOK || string(body) != "SERVER: Clube de ilustração\nHEALTH: OK\n" {
 		t.Errorf("respondeu %d %q", response.StatusCode, body)
 	}
 

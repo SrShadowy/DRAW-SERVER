@@ -36,7 +36,7 @@ administrador fica desligada.
 docker compose up -d --build server
 ```
 
-**3. Veja se está vivo.** A resposta é `ok`:
+**3. Veja se está vivo.** A resposta traz o nome do servidor e `HEALTH: OK`:
 
 ```bash
 curl http://localhost:10000/health
@@ -90,6 +90,7 @@ Vai no `.env`, que nunca entra no git. O modelo comentado é o [`.env.example`](
 
 | Variável | Para que serve | Sem ela |
 |---|---|---|
+| `DRAW_SERVER_NAME` | dar um nome ao servidor, mostrado no `/health` (até 64 bytes) | `draw_server` |
 | `DRAW_SERVER_SECRET` | manter os convites valendo depois de um reinício | sorteia um a cada vez que sobe |
 | `DRAW_SERVER_ADMIN_KEY` | poder tirar uma sala do ar | a rota não existe |
 | `DRAW_SERVER_IP_HEADER` | dizer em que cabeçalho o intermediário escreve o IP real | usa o IP da conexão |

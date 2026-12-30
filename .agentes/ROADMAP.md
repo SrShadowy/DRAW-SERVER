@@ -14,6 +14,7 @@ o IP real: até lá, todos pareceriam a mesma pessoa e dividiriam os mesmos limi
 | Quero... | Hoje |
 |---|---|
 | Subir o servidor | `docker compose up --build server` |
+| Ver se está vivo, e o nome dele | `http://localhost:10000/health`; o nome vem de `DRAW_SERVER_NAME` |
 | Ver a página inicial | `http://localhost:10000/` (apresenta o serviço e ensina a hospedar) |
 | Ver a lista de salas | `http://localhost:10000/hostings` no navegador, ou JSON cru no terminal |
 | Ver como o servidor está | `http://localhost:10000/status` no navegador, ou JSON cru no terminal |

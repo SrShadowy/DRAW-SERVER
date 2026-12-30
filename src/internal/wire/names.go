@@ -5,9 +5,9 @@ import (
 	"unicode"
 )
 
-// cleanName tira o que faria um nome enganar quem lê a lista: quebras de linha, caracteres
+// CleanName tira o que faria um nome enganar quem lê a lista: quebras de linha, caracteres
 // invisíveis e os que invertem a direção do texto. Falso se não sobrar nada ou passar do tamanho.
-func cleanName(name string, maxBytes int) (string, bool) {
+func CleanName(name string, maxBytes int) (string, bool) {
 	visible := strings.Map(func(r rune) rune {
 		switch {
 		case unicode.IsSpace(r):

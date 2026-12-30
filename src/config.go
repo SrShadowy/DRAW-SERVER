@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/SrShadowy/draw_server/internal/web"
+	"github.com/SrShadowy/draw_server/internal/wire"
 )
 
 const (
@@ -15,6 +16,10 @@ const (
 	// Tamanho da chave do HMAC-SHA256: menos que isso enfraquece a chave de dono das salas. A do
 	// administrador segue a mesma régua.
 	minSecretBytes = 32
+
+	defaultName = "draw_server"
+	// Folga para acento e emoji, longe do 1 KiB que o DRAW aceita ler do /health.
+	maxNameBytes = 64
 )
 
 type config struct {
@@ -36,6 +41,15 @@ func loadConfig(getenv func(string) string) (config, error) {
 			return config{}, fmt.Errorf("PORT=%q não é uma porta: use um número de 1 a %d", text, maxPort)
 		}
 		cfg.port = port
+	}
+
+	cfg.site.Name = defaultName
+	if text := getenv("DRAW_SERVER_NAME"); text != "" {
+		name, ok := wire.CleanName(text, maxNameBytes)
+		if !ok {
+			return config{}, fmt.Errorf("DRAW_SERVER_NAME=%q não serve: use de 1 a %d bytes visíveis", text, maxNameBytes)
+		}
+		cfg.site.Name = name
 	}
 
 	cfg.site.AddressHeader = getenv("DRAW_SERVER_IP_HEADER")

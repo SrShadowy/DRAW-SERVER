@@ -71,7 +71,7 @@ func serve(ctx context.Context, listener net.Listener, cfg config) error {
 
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
-	slog.Info("servidor no ar", "endereço", listener.Addr().String())
+	slog.Info("servidor no ar", "nome", cfg.site.Name, "endereço", listener.Addr().String())
 
 	select {
 	case err := <-failed:
