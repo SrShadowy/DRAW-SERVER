@@ -43,7 +43,7 @@ var comicNeueBold []byte
 var fontLicense []byte
 
 // As páginas buscam o JSON em /status e /hostings para desenhar os dados.
-const siteCSP = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'"
+const siteCSP = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 // page serve a página inicial, que apresenta o serviço e ensina a hospedá-lo.
 func page(w http.ResponseWriter, _ *http.Request) {
@@ -62,7 +62,6 @@ func serveHTML(w http.ResponseWriter, body []byte, cacheControl string) {
 	w.Header().Set("Content-Security-Policy", siteCSP)
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", cacheControl)
 	w.Write(body) // se quem perguntou já foi embora, não há a quem avisar
 }
@@ -76,7 +75,6 @@ func asset(contentType string, body []byte) http.Handler {
 
 func writeAsset(w http.ResponseWriter, contentType string, body []byte) {
 	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "public, max-age=300")
 	w.Write(body) // se quem perguntou já foi embora, não há a quem avisar
 }

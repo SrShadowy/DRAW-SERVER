@@ -3,14 +3,12 @@ package web
 import (
 	"crypto/rand"
 	"sync"
-
-	"github.com/coder/websocket"
 )
 
 // doorway é onde o convidado espera o canal que o anfitrião vai abrir para ele.
 type doorway struct {
-	channel chan *websocket.Conn // cabe um: quem entrega nunca espera
-	done    chan struct{}        // fecha quando o convidado não precisa mais do canal
+	channel chan *socket  // cabe um: quem entrega nunca espera
+	done    chan struct{} // fecha quando o convidado não precisa mais do canal
 }
 
 // tickets guarda os ingressos emitidos e ainda não usados.
@@ -23,7 +21,7 @@ func newTickets() *tickets { return &tickets{waiting: map[string]*doorway{}} }
 
 func (t *tickets) issue() (string, *doorway) {
 	ticket := rand.Text()
-	door := &doorway{channel: make(chan *websocket.Conn, 1), done: make(chan struct{})}
+	door := &doorway{channel: make(chan *socket, 1), done: make(chan struct{})}
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.waiting[ticket] = door

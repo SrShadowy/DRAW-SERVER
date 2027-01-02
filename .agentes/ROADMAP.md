@@ -88,6 +88,7 @@ dentro.
 - [ ] Anfitrião e convidado usando este contrato
 - [ ] Erro de senha contado por `visitor`, e não por IP
 - [ ] Qt WebSockets nos pacotes de Linux e Windows
+- [ ] Pedir a despedida em texto (`goodbye`) e fechar na hora ao receber ela ou um `error`
 - [ ] Medir no próprio PC: atraso, tráfego por pessoa, e se o cursor fica preso atrás dos ladrilhos
 
 **Pronto quando:** dois DRAW desenham juntos por um servidor local, com e sem senha, com queda e volta.
@@ -106,6 +107,7 @@ Os números medidos entram na arquitetura e definem o teto de tráfego por sala.
 - [ ] Publicar a imagem no Render, na Virgínia, **sem cartão cadastrado**: passar do limite suspende, não cobra
 - [ ] Configurar `DRAW_SERVER_SECRET`, `DRAW_SERVER_ADMIN_KEY` e `DRAW_SERVER_IP_HEADER`
 - [ ] Conferir lá: cabeçalho do IP real, tentando também falsificá-lo, sono de 15 minutos, aviso de desligamento
+- [ ] Repetir lá o teste de fechamento, com `goodbye`, depois de publicar
 - [ ] Medir CPU, memória e atraso com 0,1 CPU
 - [ ] Sessão de pelo menos 1 hora entre internets diferentes
 

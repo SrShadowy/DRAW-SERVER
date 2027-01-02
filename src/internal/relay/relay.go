@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -14,8 +13,6 @@ import (
 )
 
 const (
-	bufferBytes = 32 << 10
-
 	// Quem não lê nada por este tempo perde a conexão, em vez de segurar a outra ponta para sempre.
 	writeTimeout = 30 * time.Second
 
@@ -23,16 +20,22 @@ const (
 	silenceTimeout = 2 * time.Minute
 )
 
-var errNotBinary = errors.New("chegou texto no meio do repasse")
+var (
+	errNotBinary = errors.New("chegou texto no meio do repasse")
+	errTooBig    = errors.New("mensagem maior que o teto do repasse")
+)
 
 type Relay struct {
 	Stopping context.Context // quando acaba, a despedida pede para reconectar
 	Carried  atomic.Int64    // bytes entregues por todos os repasses
+
+	// O SetReadLimit das pontas precisa ser pelo menos este.
+	MaxMessageBytes int
 }
 
-// Join copia nos dois sentidos até uma ponta sair e então fecha as duas. Devolve quantos bytes
-// vieram de cada uma.
-func (r *Relay) Join(ctx context.Context, a, b *websocket.Conn) (fromA, fromB int64) {
+// Join copia nos dois sentidos até uma ponta sair e então chama end, que precisa fechar as duas. Devolve
+// quantos bytes vieram de cada uma.
+func (r *Relay) Join(ctx context.Context, a, b *websocket.Conn, end func(websocket.StatusCode)) (fromA, fromB int64) {
 	ended := make(chan error, 2)
 	go func() {
 		var err error
@@ -46,17 +49,9 @@ func (r *Relay) Join(ctx context.Context, a, b *websocket.Conn) (fromA, fromB in
 	}()
 
 	// Fechar antes de esperar o segundo: ele pode estar parado escrevendo para quem não lê.
-	Close(r.farewell(<-ended), a, b)
+	end(r.farewell(<-ended))
 	<-ended
 	return fromA, fromB
-}
-
-// Close se despede das duas pontas ao mesmo tempo, para uma lenta não atrasar a outra.
-func Close(status websocket.StatusCode, a, b *websocket.Conn) {
-	var both sync.WaitGroup
-	both.Go(func() { a.Close(status, "") })
-	both.Go(func() { b.Close(status, "") })
-	both.Wait()
 }
 
 func (r *Relay) farewell(reason error) websocket.StatusCode {
@@ -65,6 +60,8 @@ func (r *Relay) farewell(reason error) websocket.StatusCode {
 		return websocket.StatusGoingAway
 	case errors.Is(reason, errNotBinary):
 		return websocket.StatusPolicyViolation
+	case errors.Is(reason, errTooBig):
+		return websocket.StatusMessageTooBig
 	}
 	return websocket.StatusNormalClosure
 }
@@ -72,7 +69,7 @@ func (r *Relay) farewell(reason error) websocket.StatusCode {
 // forward só lê o próximo pedaço depois de entregar o anterior. É isso que faz o TCP segurar quem
 // envia quando quem recebe está lento, sem a memória crescer aqui.
 func (r *Relay) forward(ctx context.Context, to, from *websocket.Conn) (total int64, err error) {
-	buffer := make([]byte, bufferBytes)
+	buffer := make([]byte, r.MaxMessageBytes+1) // o byte a mais denuncia quem passou do teto
 	for {
 		sent, err := forwardMessage(ctx, to, from, buffer)
 		total += sent
@@ -94,22 +91,20 @@ func forwardMessage(ctx context.Context, to, from *websocket.Conn, buffer []byte
 		return 0, errNotBinary
 	}
 
-	for {
-		// Mensagem maior que o buffer sai em pedaços: no contrato, a divisão não significa nada.
-		n, readErr := io.ReadFull(message, buffer)
-		if n > 0 {
-			if err := write(ctx, to, buffer[:n]); err != nil {
-				return sent, err
-			}
-			sent += int64(n)
-		}
-		switch {
-		case errors.Is(readErr, io.EOF), errors.Is(readErr, io.ErrUnexpectedEOF):
-			return sent, nil
-		case readErr != nil:
-			return sent, fmt.Errorf("ler mensagem: %w", readErr)
-		}
+	// Inteira antes de repassar: a que passa do teto não pode chegar pela metade do outro lado.
+	n, err := io.ReadFull(message, buffer)
+	switch {
+	case err == nil: // encheu até o byte a mais
+		return 0, errTooBig
+	case errors.Is(err, io.EOF): // vazia
+		return 0, nil
+	case !errors.Is(err, io.ErrUnexpectedEOF):
+		return 0, fmt.Errorf("ler mensagem: %w", err)
 	}
+	if err := write(ctx, to, buffer[:n]); err != nil {
+		return 0, err
+	}
+	return int64(n), nil
 }
 
 func write(ctx context.Context, to *websocket.Conn, data []byte) error {

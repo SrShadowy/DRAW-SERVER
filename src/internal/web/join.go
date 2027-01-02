@@ -9,14 +9,13 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/SrShadowy/draw_server/internal/relay"
 	"github.com/SrShadowy/draw_server/internal/room"
 	"github.com/SrShadowy/draw_server/internal/wire"
 )
 
 // join atende o convidado: acha a sala, chama o anfitrião e, quando ele abre o canal, repassa.
 func (s *Server) join(w http.ResponseWriter, r *http.Request) {
-	s.accept(w, r, func(ctx context.Context, conn *websocket.Conn, address string) {
+	s.accept(w, r, func(ctx context.Context, conn *socket, address string) {
 		guest, err := s.enterRoom(ctx, conn, address)
 		if err != nil {
 			s.refuseIfCode(ctx, conn, err)
@@ -40,7 +39,7 @@ func (s *Server) join(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (s *Server) enterRoom(ctx context.Context, conn *websocket.Conn, address string) (*room.Guest, error) {
+func (s *Server) enterRoom(ctx context.Context, conn *socket, address string) (*room.Guest, error) {
 	data, err := s.readFirst(ctx, conn)
 	if err != nil {
 		return nil, err
@@ -68,7 +67,7 @@ func (s *Server) enterRoom(ctx context.Context, conn *websocket.Conn, address st
 }
 
 // callHost devolve o canal que o anfitrião abriu, já avisado de que pode começar.
-func (s *Server) callHost(ctx context.Context, guest *room.Guest, ticket, address string, door *doorway) (*websocket.Conn, error) {
+func (s *Server) callHost(ctx context.Context, guest *room.Guest, ticket, address string, door *doorway) (*socket, error) {
 	if err := guest.Knock(ticket, address); err != nil {
 		return nil, wire.HostUnavailable
 	}
@@ -90,17 +89,19 @@ func (s *Server) callHost(ctx context.Context, guest *room.Guest, ticket, addres
 	}
 }
 
-func (s *Server) relay(ctx context.Context, guest *room.Guest, conn, channel *websocket.Conn) {
+func (s *Server) relay(ctx context.Context, guest *room.Guest, conn, channel *socket) {
 	conn.SetReadLimit(wire.MaxDataBytes)
 	channel.SetReadLimit(wire.MaxDataBytes)
 	forget := context.AfterFunc(guest.RoomClosed(), func() {
-		relay.Close(websocket.StatusNormalClosure, conn, channel)
+		endBoth(websocket.StatusNormalClosure, conn, channel)
 	})
 	defer forget()
 
 	log := slog.With("sala", guest.RoomNumber())
 	guest.Connected()
 	log.Info("convidado entrou")
-	fromGuest, fromHost := s.relays.Join(ctx, conn, channel)
+	fromGuest, fromHost := s.relays.Join(ctx, conn.Conn, channel.Conn, func(status websocket.StatusCode) {
+		endBoth(status, conn, channel)
+	})
 	log.Info("convidado saiu", "bytes_do_convidado", fromGuest, "bytes_do_anfitrião", fromHost)
 }

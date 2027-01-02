@@ -12,7 +12,27 @@ disso, valem as regras de [`03-sem-regressao.md`](../.agentes/regras/03-sem-regr
 - A primeira mensagem precisa chegar em até 10 segundos; depois disso a conexão cai sem aviso.
 - O servidor manda um ping de WebSocket a cada 30 segundos e derruba quem não responde em 10. O Qt
   responde sozinho.
-- Mensagem de texto tem no máximo 4 KiB; binária, 64 KiB.
+- Mensagem de texto tem no máximo 4 KiB; acima disso é `bad_request`. Binária, 64 KiB; acima disso as
+  duas pontas fecham com `1009`, e nada daquela mensagem é entregue.
+- Página aberta por `http://` não abre WebSocket num servidor em HTTPS: recebe `403`. O DRAW não manda
+  `Origin`, então nada muda para ele.
+
+## Despedida em texto
+
+O intermediário do Render **engole o Close do servidor**: o cliente só vê a conexão cair uns 20 segundos
+depois, com `1006`. Medido em 2027-01-02. Texto ele entrega na hora. Por isso, quem puser
+`"goodbye": true` na primeira mensagem (`create`, `channel` ou `join`) recebe antes do Close:
+
+```json
+{"type": "goodbye", "code": 1001}
+```
+
+- `code` é o mesmo do Close. Quem recebe deve fechar na hora, sem esperar o servidor.
+- Chega depois de todo o binário já repassado, e **pode vir grudado nele**: entregue o que falta ler
+  antes de fechar.
+- É o único texto possível depois do `ready`.
+- Depois de um `error` não vem `goodbye`: o erro já é a despedida, e o cliente também deve fechar na hora.
+- É opcional. Sem o pedido nada muda, e um servidor antigo ignora o campo.
 
 ## ID da sala
 
@@ -62,7 +82,10 @@ As salas abertas e visíveis, da mais antiga para a mais nova.
 }
 ```
 
-- `people` conta o anfitrião e os canais ligados. Alguém errando a senha pode contar por instantes.
+- `people` conta o anfitrião e os canais ligados, sem passar de `capacity`. Alguém errando a senha pode
+  contar por instantes.
+- Quem faz valer a `capacity` é o **anfitrião**, que sabe distinguir gente nova de quem caiu e está
+  voltando. O servidor só tem um teto de canais por sala, maior que a lotação.
 - `locked` diz se há senha.
 - `protocol` é o `kProtocolVersion` do anfitrião. Se for outro, o DRAW mostra a sala apagada.
 - Sala escondida **não** aparece, nem como contagem.
@@ -111,7 +134,8 @@ não revela o IP.
 Existe porque o Render dorme após 15 minutos sem mensagem chegando, e um anfitrião sozinho na sala não
 manda mais nada.
 
-**Encerrar:** `{"type": "close"}`. O ID deixa de valer.
+**Encerrar:** `{"type": "close"}`. O convite deixa de valer. Só o dono, com a `owner_key`, consegue abrir de
+novo uma sala com o mesmo ID.
 
 ## `WS /channel` — canal do anfitrião
 
@@ -140,7 +164,8 @@ O convidado manda `{"type": "join", "version": 1, "id": "KXPT7M2Q"}`, espera o a
 
 Com conexões demais, a resposta é HTTP e o WebSocket nem chega a abrir: `429` se o excesso é daquela
 internet, `503` se é do servidor inteiro. O DRAW trata como `rate_limited` e `server_full`. O
-`/hostings` também responde `429` a quem consulta mais de 60 vezes por minuto.
+`/hostings` também responde `429` a quem consulta mais de 60 vezes por minuto. As duas respostas trazem
+`Retry-After`, em segundos.
 
 ## Erros
 
@@ -164,5 +189,5 @@ Antes do `ready`, o servidor manda a mensagem abaixo e fecha:
 | `server_full` | limite total atingido | sugere tentar mais tarde |
 
 Depois do `ready` não há mensagem de erro, só o fechamento. Os códigos de WebSocket usados são `1000`
-(fim normal), `1001` (servidor reiniciando: vale reconectar) e `1008` (recusado: não vale repetir na
-hora).
+(fim normal), `1001` (servidor reiniciando: vale reconectar), `1008` (recusado: não vale repetir na
+hora) e `1009` (mensagem grande demais). Atrás do Render eles só chegam pela despedida em texto.

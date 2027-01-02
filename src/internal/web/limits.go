@@ -3,6 +3,7 @@ package web
 import (
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/SrShadowy/draw_server/internal/limit"
@@ -44,5 +45,6 @@ func refuseHTTP(w http.ResponseWriter, reason error) {
 	if errors.Is(reason, limit.ErrFull) {
 		status = http.StatusServiceUnavailable
 	}
+	w.Header().Set("Retry-After", strconv.Itoa(int(rateWindow.Seconds())))
 	http.Error(w, reason.Error(), status)
 }

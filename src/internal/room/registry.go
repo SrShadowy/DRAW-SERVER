@@ -146,6 +146,7 @@ func (r *Registry) Remove(id string) (number uint64, ok bool) {
 // Stats conta todas as salas, inclusive as escondidas, sem dizer quais são.
 type Stats struct {
 	Open        int
+	Listed      int // as que o List devolve
 	Hidden      int
 	WaitingHost int
 	People      int
@@ -164,6 +165,8 @@ func (r *Registry) Stats() Stats {
 		}
 		if !room.details.Listed {
 			stats.Hidden++
+		} else if room.owner != nil {
+			stats.Listed++
 		}
 	}
 	return stats

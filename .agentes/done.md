@@ -103,3 +103,21 @@ Totais do servidor numa página aberta: salas, pessoas, tráfego, CPU e memória
 | Tráfego | 22 MB | 22 MB enviados |
 
 **De fora:** o total do mês. O servidor não guarda nada em disco, então reiniciar zera a conta.
+
+## Problemas achados no Render (2027-01-02)
+
+O mesmo roteiro, com um cliente que mostra os quadros crus, rodou no contêiner e no Render.
+
+| Relato | O que era | O que foi feito |
+|---|---|---|
+| Close não chega, `1006` após 20 s | o servidor manda; **o intermediário do Render engole** | despedida em texto para quem pede `goodbye` |
+| 65.537 bytes passavam | a biblioteca lê um byte além do teto, e repassávamos aos pedaços | teto exato, nada entregue pela metade, `1009` |
+| Texto acima de 4 KiB sem explicação | a biblioteca fechava antes de nós | `bad_request` |
+| Cabeçalhos de segurança | faltavam | HSTS, `nosniff` e proibição de embutir, em toda resposta |
+| `Origin: http://` aceito em HTTPS | a biblioteca só compara o endereço | `403` |
+| `listed` contava sala sem anfitrião | contava toda sala não escondida | conta só o que a lista mostra |
+| `429` sem `Retry-After` | faltava | incluído |
+
+**Não mudou, de propósito:** sala com mais canais que a lotação (quem recusa é o anfitrião); o dono reabrir
+a sala dele; sala sem anfitrião contar na cota por 2 minutos (senão criar e cair renderia salas sem fim).
+**Fora do alcance:** `x-render-origin-server`, que o Render acrescenta.

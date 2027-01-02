@@ -91,7 +91,8 @@ a mesma internet divide também o código.
 
 ### Repasse sem fila
 Cada sentido lê um pedaço, escreve e só então lê o próximo. Se quem recebe está lento, a leitura para
-e o próprio TCP segura quem envia. A memória por canal é fixa.
+e o próprio TCP segura quem envia. A memória por canal é fixa: 64 KiB em cada sentido, o tamanho da maior
+mensagem. Ela é lida inteira antes de sair, para uma grande demais não chegar pela metade.
 
 O cursor do DRAW passa na frente dos ladrilhos dentro do programa, mas não dentro dos buffers de rede
 do caminho. O efeito disso na prática será medido na S5.

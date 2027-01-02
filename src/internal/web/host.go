@@ -16,7 +16,7 @@ import (
 // alguém que desistisse no meio do aviso derrubaria a sala.
 type hostControl struct {
 	ctx     context.Context
-	conn    *websocket.Conn
+	conn    *socket
 	created chan struct{} // fecha quando o anfitrião já sabe qual é a sala
 }
 
@@ -32,7 +32,7 @@ func (h *hostControl) Knock(ticket, visitor string) error {
 
 func (h *hostControl) Replaced() {
 	// Em paralelo: a conexão antiga pode estar morta, e a nova não deve esperar por ela.
-	go h.conn.Close(websocket.StatusPolicyViolation, "outra conexão assumiu a sala")
+	go h.conn.end(websocket.StatusPolicyViolation, "outra conexão assumiu a sala")
 }
 
 func (h *hostControl) Removed() {
@@ -41,7 +41,7 @@ func (h *hostControl) Removed() {
 
 // host atende a conexão de controle: enquanto ela vive, a sala tem anfitrião.
 func (s *Server) host(w http.ResponseWriter, r *http.Request) {
-	s.accept(w, r, func(ctx context.Context, conn *websocket.Conn, address string) {
+	s.accept(w, r, func(ctx context.Context, conn *socket, address string) {
 		session, err := s.openRoom(ctx, conn, address)
 		if err != nil {
 			s.refuseIfCode(ctx, conn, err)
@@ -58,12 +58,12 @@ func (s *Server) host(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		session.Close()
-		conn.Close(websocket.StatusNormalClosure, "")
+		conn.end(websocket.StatusNormalClosure, "")
 		log.Info("sala fechada pelo anfitrião")
 	})
 }
 
-func (s *Server) openRoom(ctx context.Context, conn *websocket.Conn, address string) (*room.Session, error) {
+func (s *Server) openRoom(ctx context.Context, conn *socket, address string) (*room.Session, error) {
 	data, err := s.readFirst(ctx, conn)
 	if err != nil {
 		return nil, err
@@ -120,7 +120,7 @@ func (s *Server) explainHost(err error, address string) error {
 }
 
 // followHost volta sem erro só quando o anfitrião pede para fechar a sala.
-func followHost(ctx context.Context, conn *websocket.Conn) error {
+func followHost(ctx context.Context, conn *socket) error {
 	for {
 		data, err := readText(ctx, conn)
 		if err != nil {

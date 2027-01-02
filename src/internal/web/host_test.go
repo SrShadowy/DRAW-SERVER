@@ -129,10 +129,10 @@ func TestBinaryBeforeRoomIsRefused(t *testing.T) {
 	}
 }
 
-func TestOversizedMessageClosesConnection(t *testing.T) {
+func TestOversizedMessageIsExplained(t *testing.T) {
 	conn := startServer(t).dial(t, "/host")
 	send(t, conn, strings.Repeat(" ", wire.MaxTextBytes+1))
-	expectClose(t, conn, websocket.StatusMessageTooBig)
+	expectRefusal(t, conn, wire.BadRequest)
 }
 
 func TestSilentConnectionIsDropped(t *testing.T) {

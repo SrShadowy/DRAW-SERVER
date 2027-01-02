@@ -12,6 +12,7 @@ import (
 	"github.com/SrShadowy/draw_server/internal/relay"
 	"github.com/SrShadowy/draw_server/internal/room"
 	"github.com/SrShadowy/draw_server/internal/usage"
+	"github.com/SrShadowy/draw_server/internal/wire"
 )
 
 const (
@@ -56,7 +57,7 @@ func NewServer(stopping context.Context, rooms *room.Registry, sampler *usage.Sa
 		options:             options,
 		limits:              defaultLimits(),
 		usage:               sampler,
-		relays:              relay.Relay{Stopping: stopping},
+		relays:              relay.Relay{Stopping: stopping, MaxMessageBytes: wire.MaxDataBytes},
 		rooms:               rooms,
 		tickets:             newTickets(),
 		stopping:            stopping,
@@ -89,7 +90,7 @@ func (s *Server) Routes() http.Handler {
 	if s.options.AdminKey != "" {
 		mux.HandleFunc("POST /admin/remove", s.removeRoom)
 	}
-	return mux
+	return withSecurityHeaders(mux)
 }
 
 // Wait espera os WebSockets terminarem. O http.Server deixa de cuidar deles depois do aperto de mão.

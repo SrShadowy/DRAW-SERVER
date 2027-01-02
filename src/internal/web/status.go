@@ -82,7 +82,7 @@ func (s *Server) currentStatus(used usage.Snapshot) status {
 		UptimeSeconds: int64(used.Uptime.Seconds()),
 		Rooms: roomStatus{
 			Open:        rooms.Open,
-			Listed:      rooms.Open - rooms.Hidden,
+			Listed:      rooms.Listed,
 			Hidden:      rooms.Hidden,
 			WaitingHost: rooms.WaitingHost,
 		},

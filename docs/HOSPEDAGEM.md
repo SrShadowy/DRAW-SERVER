@@ -19,6 +19,8 @@ painel da conta, em 2026-12-28. Confira de novo antes de publicar (S7), porque p
 |---|---|
 | **Pode reiniciar a qualquer momento** | as salas vivem na memória e somem; o anfitrião volta com a chave de dono e recupera o mesmo ID |
 | **Dorme após 15 minutos sem nada chegando** e leva cerca de 1 minuto para acordar | o anfitrião manda `alive` a cada minuto; o DRAW mostra "Acordando o servidor..." |
+| **O Close do WebSocket não chega ao cliente**; a conexão dele só cai uns 20 s depois (medido em 2027-01-02) | quem pede recebe a despedida também em texto, como está no [contrato](CONTRATO.md) |
+| **Ponta que some sem se despedir** não é avisada à outra (esperamos 35 s, sem aviso) | o ping do coop, a cada 5 s, percebe antes |
 | **Uma instância só** | combina com o projeto: anfitrião e convidado precisam cair na mesma máquina |
 | **Sem disco permanente** | não gravamos nada |
 | **Sem acesso por terminal (SSH ou painel)** | só dá para investigar pelo log, e só dá para agir pela rota do administrador; os dois precisam bastar |
